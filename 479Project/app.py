@@ -21,6 +21,16 @@ h1,h2,h3 {letter-spacing:-.025em;}
 .cv-brand {font-size:30px;font-weight:850;letter-spacing:-1.5px;color:#F8FAFC;}
 .cv-brand span {color:#F59E0B;}
 .cv-kicker {font-size:10px;letter-spacing:1.6px;color:#94A3B8;margin-bottom:20px;}
+
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {background:#0F172A;color:#F8FAFC;}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp p,.stApp label,.stApp li,[data-testid="stMetricValue"],[data-testid="stMetricLabel"] {color:#F8FAFC !important;}
+[data-testid="stCaptionContainer"] p,.cv-kicker {color:#CBD5E1 !important;}
+[data-baseweb="select"] > div,[data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"], [data-baseweb="popover"], [role="listbox"], [role="option"] {background-color:#1E293B !important;color:#F8FAFC !important;}
+input,textarea,[role="option"] span,[data-baseweb="select"] span {color:#F8FAFC !important;}
+input::placeholder,textarea::placeholder {color:#CBD5E1 !important;}
+.stButton button,.stDownloadButton button {background:#1E293B;color:#F8FAFC;border:1px solid #64748B;}
+.stApp a {color:#93C5FD;}
+[data-testid="stSidebar"] {color:#F8FAFC;}
 </style>""",unsafe_allow_html=True)
 px.defaults.color_discrete_sequence=['#3B82F6','#F59E0B','#22C55E','#A78BFA','#38BDF8','#F472B6']
 ROOT=Path(__file__).parent
@@ -42,9 +52,9 @@ def chart(fig):
  if not fig.layout.title.text:
   x=fig.layout.xaxis.title.text; y=fig.layout.yaxis.title.text
   if x and y: fig.update_layout(title=f'{y} by {x}')
- fig.update_layout(template='plotly_dark',paper_bgcolor='#1E293B',plot_bgcolor='#1E293B',font=dict(color='#CBD5E1',family='Arial',size=13),title_font=dict(color='#F8FAFC',size=18),margin=dict(l=35,r=25,t=55,b=45),legend=dict(bgcolor='rgba(0,0,0,0)'))
+ fig.update_layout(template='plotly_dark',paper_bgcolor='#1E293B',plot_bgcolor='#1E293B',font=dict(color='#F8FAFC',family='Arial',size=13),title_font=dict(color='#F8FAFC',size=18),margin=dict(l=35,r=25,t=55,b=45),legend=dict(bgcolor='rgba(0,0,0,0)'))
  fig.update_xaxes(gridcolor='#334155',zerolinecolor='#475569'); fig.update_yaxes(gridcolor='#334155',zerolinecolor='#475569')
- st.plotly_chart(fig,use_container_width=True)
+ st.plotly_chart(fig,use_container_width=True,theme=None)
 def table(d,c=cols): st.dataframe(d[[x for x in c if x in d]],hide_index=True,use_container_width=True)
 def metrics(items):
  for c,(k,val) in zip(st.columns(len(items)),items): c.metric(k,val)
