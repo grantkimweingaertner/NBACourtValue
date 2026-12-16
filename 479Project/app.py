@@ -7,6 +7,22 @@ import plotly.express as px
 import plotly.graph_objects as go
 from core import *
 st.set_page_config(page_title='CourtValue',layout='wide',page_icon='🏀')
+st.markdown("""<style>
+.stApp {background:#0F172A;color:#F8FAFC;}
+[data-testid="stSidebar"] {background:#111C30;border-right:1px solid #334155;}
+[data-testid="stSidebar"] [role="radiogroup"] label {padding:8px 10px;border-radius:8px;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#26354B;border-left:3px solid #F59E0B;}
+.block-container {max-width:1500px;padding-top:2.5rem;padding-bottom:3rem;}
+[data-testid="stMetric"] {background:#1E293B;border:1px solid #334155;border-top:3px solid #F59E0B;border-radius:12px;padding:16px;}
+[data-testid="stMetricLabel"] {color:#94A3B8;}
+[data-testid="stPlotlyChart"] {background:#1E293B;border:1px solid #334155;border-radius:12px;padding:8px;}
+[data-testid="stDataFrame"] {border:1px solid #334155;border-radius:10px;overflow:hidden;}
+h1,h2,h3 {letter-spacing:-.025em;}
+.cv-brand {font-size:30px;font-weight:850;letter-spacing:-1.5px;color:#F8FAFC;}
+.cv-brand span {color:#F59E0B;}
+.cv-kicker {font-size:10px;letter-spacing:1.6px;color:#94A3B8;margin-bottom:20px;}
+</style>""",unsafe_allow_html=True)
+px.defaults.color_discrete_sequence=['#3B82F6','#F59E0B','#22C55E','#A78BFA','#38BDF8','#F472B6']
 ROOT=Path(__file__).parent
 @st.cache_data
 def load():
@@ -14,7 +30,7 @@ def load():
 @st.cache_resource(show_spinner='Training salary models…')
 def fit(p,m,g,l): return train(p,m,g,l)
 p,t=load(); teams=roster_stats(p,t)
-st.sidebar.title('CourtValue'); st.sidebar.caption('NBA FRONT OFFICE ANALYTICS • 2024–25')
+st.sidebar.markdown('<div class="cv-brand">COURT<span>VALUE</span></div><div class="cv-kicker">NBA FRONT OFFICE ANALYTICS<br>2024–25 REGULAR SEASON</div>',unsafe_allow_html=True)
 page=st.sidebar.radio('Navigation',['League Overview','Team Analyzer','Player Explorer','Contract Valuation','Predictive Modeling Lab','Roster Simulator','GM Assistant'])
 minutes=st.sidebar.slider('Model minimum total minutes',0,2000,500,100); group=st.sidebar.selectbox('Model predictors',['Both','Traditional','Advanced']); log=st.sidebar.checkbox('Log salary target')
 try: v,scores,preds,models,features,choices=fit(p,minutes,group,log)
@@ -22,7 +38,13 @@ except Exception as e: st.error(str(e)); st.stop()
 p=p.merge(v[['Player_ID','Predicted','Gap','Gap_Pct']],on='Player_ID',how='left',validate='one_to_one')
 st.title(page); st.caption('2024–25 regular season | Salary figures in USD millions unless otherwise stated')
 cols=['Player','Final_Team','Position','Age','Salary_Millions','PTS','PER','WS','Predicted','Gap','Gap_Pct']
-def chart(fig): st.plotly_chart(fig,use_container_width=True)
+def chart(fig):
+ if not fig.layout.title.text:
+  x=fig.layout.xaxis.title.text; y=fig.layout.yaxis.title.text
+  if x and y: fig.update_layout(title=f'{y} by {x}')
+ fig.update_layout(template='plotly_dark',paper_bgcolor='#1E293B',plot_bgcolor='#1E293B',font=dict(color='#CBD5E1',family='Arial',size=13),title_font=dict(color='#F8FAFC',size=18),margin=dict(l=35,r=25,t=55,b=45),legend=dict(bgcolor='rgba(0,0,0,0)'))
+ fig.update_xaxes(gridcolor='#334155',zerolinecolor='#475569'); fig.update_yaxes(gridcolor='#334155',zerolinecolor='#475569')
+ st.plotly_chart(fig,use_container_width=True)
 def table(d,c=cols): st.dataframe(d[[x for x in c if x in d]],hide_index=True,use_container_width=True)
 def metrics(items):
  for c,(k,val) in zip(st.columns(len(items)),items): c.metric(k,val)
