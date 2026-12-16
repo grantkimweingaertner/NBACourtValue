@@ -10,8 +10,11 @@ st.set_page_config(page_title='CourtValue',layout='wide',page_icon='🏀')
 st.markdown("""<style>
 .stApp {background:#0F172A;color:#F8FAFC;}
 [data-testid="stSidebar"] {background:#111C30;border-right:1px solid #334155;}
-[data-testid="stSidebar"] [role="radiogroup"] label {padding:8px 10px;border-radius:8px;}
-[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#26354B;border-left:3px solid #F59E0B;}
+.st-key-cv_navigation [role="radiogroup"] {display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #334155;padding-bottom:10px;}
+.st-key-cv_navigation [role="radiogroup"] label {padding:10px 12px;border-radius:8px;background:#1E293B;cursor:pointer;}
+.st-key-cv_navigation [role="radiogroup"] label > div:first-child {display:none;}
+.st-key-cv_navigation [role="radiogroup"] label:has(input:checked) {background:#26354B;box-shadow:inset 0 -3px #F59E0B;}
+.st-key-cv_navigation [role="radiogroup"] label:has(input:focus-visible) {outline:2px solid #F59E0B;}
 .block-container {max-width:1500px;padding-top:2.5rem;padding-bottom:3rem;}
 [data-testid="stMetric"] {background:#1E293B;border:1px solid #334155;border-top:3px solid #F59E0B;border-radius:12px;padding:16px;}
 [data-testid="stMetricLabel"] {color:#94A3B8;}
@@ -40,9 +43,11 @@ def load():
 @st.cache_resource(show_spinner='Training salary models…')
 def fit(p,m,g,l): return train(p,m,g,l)
 p,t=load(); teams=roster_stats(p,t)
-st.sidebar.markdown('<div class="cv-brand">COURT<span>VALUE</span></div><div class="cv-kicker">NBA FRONT OFFICE ANALYTICS<br>2024–25 REGULAR SEASON</div>',unsafe_allow_html=True)
-page=st.sidebar.radio('Navigation',['League Overview','Team Analyzer','Player Explorer','Contract Valuation','Predictive Modeling Lab','Roster Simulator','GM Assistant'])
-minutes=st.sidebar.slider('Model minimum total minutes',0,2000,500,100); group=st.sidebar.selectbox('Model predictors',['Both','Traditional','Advanced']); log=st.sidebar.checkbox('Log salary target')
+st.markdown('<div class="cv-brand">COURT<span>VALUE</span></div><div class="cv-kicker">NBA FRONT OFFICE ANALYTICS<br>2024–25 REGULAR SEASON</div>',unsafe_allow_html=True)
+page=st.radio('Navigation',['League Overview','Team Analyzer','Player Explorer','Contract Valuation','Predictive Modeling Lab','Roster Simulator','GM Assistant'],horizontal=True,label_visibility='collapsed',key='cv_navigation')
+with st.expander('Model settings', expanded=False):
+ a,b,c=st.columns(3)
+ minutes=a.slider('Model minimum total minutes',0,2000,500,100); group=b.selectbox('Model predictors',['Both','Traditional','Advanced']); log=c.checkbox('Log salary target')
 try: v,scores,preds,models,features,choices=fit(p,minutes,group,log)
 except Exception as e: st.error(str(e)); st.stop()
 p=p.merge(v[['Player_ID','Predicted','Gap','Gap_Pct']],on='Player_ID',how='left',validate='one_to_one')
