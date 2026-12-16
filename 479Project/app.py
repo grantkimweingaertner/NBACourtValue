@@ -34,6 +34,14 @@ input::placeholder,textarea::placeholder {color:#CBD5E1 !important;}
 .stButton button,.stDownloadButton button {background:#1E293B;color:#F8FAFC;border:1px solid #64748B;}
 .stApp a {color:#93C5FD;}
 [data-testid="stSidebar"] {color:#F8FAFC;}
+
+[data-testid="stChatMessage"] {background:#1E293B !important;color:#F8FAFC !important;border:1px solid #334155;border-radius:12px;}
+[data-testid="stChatMessage"] :is(p,li,span,h1,h2,h3,h4,code,pre,td,th) {color:#F8FAFC !important;}
+[data-testid="stChatMessage"] :is(pre,code,table) {background:#0F172A !important;}
+[data-testid="stChatInput"], [data-testid="stChatInput"] > div, [data-testid="stChatInput"] textarea, [data-testid="stChatInput"] [data-baseweb="textarea"] {background:#1E293B !important;color:#F8FAFC !important;}
+[data-testid="stChatInput"] button {background:#334155 !important;color:#F8FAFC !important;}
+[data-testid="stBottom"], [data-testid="stBottomBlockContainer"] {background:#0F172A !important;}
+[data-testid="stChatInput"] textarea::placeholder {color:#CBD5E1 !important;}
 </style>""",unsafe_allow_html=True)
 px.defaults.color_discrete_sequence=['#3B82F6','#F59E0B','#22C55E','#A78BFA','#38BDF8','#F472B6']
 ROOT=Path(__file__).parent
