@@ -18,12 +18,9 @@ def assistant(p,t,s,st):
  try: key=st.secrets.get('GROQ_API_KEY',os.getenv('GROQ_API_KEY'))
  except Exception: key=os.getenv('GROQ_API_KEY')
  if not key: st.info('Configure GROQ_API_KEY in secrets to enable this page. Other pages work without it.'); return
- client=Groq(api_key=key); model=st.text_input('Groq model ID',value=os.getenv('GROQ_MODEL','')); 
- if not model:
-  if st.button('List available models'):
-   try: st.write([x.id for x in client.models.list().data])
-   except Exception as e: st.error(type(e).__name__)
-  return
+ client=Groq(api_key=key)
+ try: model=st.secrets.get('GROQ_MODEL') or os.getenv('GROQ_MODEL') or 'openai/gpt-oss-120b'
+ except Exception: model=os.getenv('GROQ_MODEL') or 'openai/gpt-oss-120b'
  props={k:{'type':v} for k,v in {'kind':'string','team':'string','position':'string','max_salary':'number','max_age':'number','metric':'string','ascending':'boolean','player':'string','limit':'integer','cheaper':'boolean'}.items()}; props['kind']['enum']=['players','teams','similar','models','roster']; tool={'type':'function','function':{'name':'query_data','description':'Retrieve ranked player/team records, similar players, model scores or current roster scenario. team is comma-separated NBA codes; salary in millions. Player metrics: Gap, Gap_Pct, Salary_Millions, PTS, AST, TRB, STL, BLK, PER, DBPM, WS. Team metrics: Payroll, W, Win_Pct, NRtg, Top3, Cost_per_win.','parameters':{'type':'object','properties':props,'required':['kind'],'additionalProperties':False}}}
  history=st.session_state.setdefault('chat_history',[])
  if st.button('Clear conversation'): history.clear()
